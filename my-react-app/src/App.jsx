@@ -1,7 +1,3 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
 class Cat {
@@ -25,12 +21,29 @@ class Cat {
 
 }
 
-function App() {
-  const [count, setCount] = useState(0)
+const cat1 = new Cat('Мурчик', 2);
+const cat2 = new Cat('Барсик', 4);
+const cat3 = new Cat('Мурка', 10);
+const cats = [cat1, cat2, cat3];
 
+function CatCard({ cat }) {
+  return (
+    <div>
+      <h2>{cat.name}</h2>
+      <p>Вік: {cat.age}</p>
+      <p>{cat.say()}</p>
+      <p>{cat.purr()}</p>
+    </div>
+  )
+}
+
+function App() {
   return (
     <>
       <h1>Hello world</h1>
+      {cats.map((cat) => (
+        <CatCard key={cat.name} cat={cat} />
+      ))}
     </>
   )
 }
