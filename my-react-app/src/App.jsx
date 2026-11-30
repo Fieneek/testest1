@@ -27,8 +27,13 @@ const cat3 = new Cat('Мурка', 10);
 const cats = [cat1, cat2, cat3];
 
 function CatCard({ cat }) {
+  let className = "cat-card cat-card-happy";
+  if (cat.isHappy === false) {
+    className = "cat-card cat-card-sleep";
+  }
+
   return (
-    <div>
+    <div className={className}>
       <h2>{cat.name}</h2>
       <p>Вік: {cat.age}</p>
       <p>{cat.say()}</p>
@@ -38,6 +43,7 @@ function CatCard({ cat }) {
 }
 
 function App() {
+  cat1.isHappy = false
   return (
     <>
       <h1>Hello world</h1>
