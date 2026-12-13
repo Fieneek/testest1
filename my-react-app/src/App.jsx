@@ -1,55 +1,67 @@
+import { useState } from 'react'
 import './App.css'
 
-class Cat {
-  constructor(name, age) {
-    this.name = name;
-    this.age = age;
-    this.isHappy = true;
-  }
-  say() {
-    return `Мяу, мене звати ${this.name}, мені ${this.age} років.`;
-  }
-
-  purr() {
-    if (this.isHappy === true) {
-      return `Муррррррррррррр`;
-    }
-    else {
-      return `Я сплю`;
-    }
-  }
-
-}
-
-const cat1 = new Cat('Мурчик', 2);
-const cat2 = new Cat('Барсик', 4);
-const cat3 = new Cat('Мурка', 10);
-const cats = [cat1, cat2, cat3];
-
 function CatCard({ cat }) {
+  const [isHappy, setIsHappy] = useState(false);
+
   let className = "cat-card cat-card-happy";
-  if (cat.isHappy === false) {
+  if (isHappy === false) {
     className = "cat-card cat-card-sleep";
+  }
+
+  let text;
+
+  if (isHappy === true) {
+    text = 'Муррр';
+  } else {
+    text = 'Я сплю';
   }
 
   return (
     <div className={className}>
       <h2>{cat.name}</h2>
       <p>Вік: {cat.age}</p>
-      <p>{cat.say()}</p>
-      <p>{cat.purr()}</p>
+      <p>{text}</p>
+      <button onClick={() => setIsHappy(true)}>Погладити</button>
     </div>
   )
 }
 
 function App() {
-  cat1.isHappy = false
+
+  const [cats, setCats] = useState([
+    {
+      name: "Мурчик",
+      age: 2
+    },
+    {
+      name: "Барсик",
+      age: 4
+    },
+    {
+      name: "Мурка",
+      age: 10
+    },
+    {
+      name: "Мявчик",
+      age: 5,
+    }
+  ]);
+
+  const catsList = [];
+  for (let cat of cats) {
+    catsList.push(<CatCard key={cat.name} cat={cat} />);
+  }
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatAge, setNewCatAge] = useState('0');
+
   return (
     <>
-      <h1>Hello world</h1>
-      {cats.map((cat) => (
-        <CatCard key={cat.name} cat={cat} />
-      ))}
+      <h1>Всі котики:</h1>
+      <input type="text" value={newCatName} onChange={(e) => setNewCatName(e.target.value)}></input>
+      <input type="number" value={newCatAge} onChange={(e) => setNewCatAge(e.target.value)}></input>
+      <button onClick={() => setCats([...cats, { name: newCatName, age: newCatAge }])}>Додати котика</button>
+      {catsList}
     </>
   )
 }
