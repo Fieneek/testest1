@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
+
+const API_URL = 'http://127.0.0.1:5001';
 
 function CatCard({ cat }) {
   const [isHappy, setIsHappy] = useState(false);
@@ -28,40 +30,43 @@ function CatCard({ cat }) {
 }
 
 function App() {
-
-  const [cats, setCats] = useState([
-    {
-      name: "Мурчик",
-      age: 2
-    },
-    {
-      name: "Барсик",
-      age: 4
-    },
-    {
-      name: "Мурка",
-      age: 10
-    },
-    {
-      name: "Мявчик",
-      age: 5,
-    }
-  ]);
-
-  const catsList = [];
-  for (let cat of cats) {
-    catsList.push(<CatCard key={cat.name} cat={cat} />);
-  }
+  const [cats, setCats] = useState([]);
   const [newCatName, setNewCatName] = useState('');
   const [newCatAge, setNewCatAge] = useState('0');
+
+  useEffect(() => {
+    fetch(`${API_URL}/cats`)
+      .then((res) => res.json())
+      .then((data) => setCats(data))
+      .catch((err) => console.error('Failed to fetch cats:', err));
+  }, []);
+
+  async function handleAddCat() {
+    if (!newCatName.trim()) return;
+    try {
+      const res = await fetch(`${API_URL}/cats`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newCatName.trim(), age: Number(newCatAge) }),
+      });
+      const createdCat = await res.json();
+      setCats([...cats, createdCat]);
+      setNewCatName('');
+      setNewCatAge('0');
+    } catch (err) {
+      console.error('Failed to add cat:', err);
+    }
+  }
 
   return (
     <>
       <h1>Всі котики:</h1>
-      <input type="text" value={newCatName} onChange={(e) => setNewCatName(e.target.value)}></input>
-      <input type="number" value={newCatAge} onChange={(e) => setNewCatAge(e.target.value)}></input>
-      <button onClick={() => setCats([...cats, { name: newCatName, age: newCatAge }])}>Додати котика</button>
-      {catsList}
+      <input type="text" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} />
+      <input type="number" value={newCatAge} onChange={(e) => setNewCatAge(e.target.value)} />
+      <button onClick={handleAddCat}>Додати котика</button>
+      {cats.map((cat, index) => (
+        <CatCard key={`${cat.name}-${index}`} cat={cat} />
+      ))}
     </>
   )
 }
